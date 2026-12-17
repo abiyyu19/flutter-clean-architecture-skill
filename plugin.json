@@ -1,0 +1,11 @@
+{
+  "name": "flutter-clean-architecture",
+  "displayName": "Flutter Clean Architecture",
+  "description": "Generic Flutter Clean Architecture skills (BLoC, Freezed, AutoRoute, GetIt, Drift offline-first, and standardized feature scaffolding) for all Flutter projects.",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "Scaffold a new feature module following Clean Architecture",
+    "Review this Flutter feature for BLoC, Freezed, and UI token compliance",
+    "Set up core Result, Failure, and offline-first sync contract in this Flutter app"
+  ]
+}

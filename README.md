@@ -1,0 +1,20 @@
+# Flutter Clean Architecture (Antigravity Plugin)
+
+A skills-only Antigravity plugin for Flutter applications using **Clean Architecture** (`flutter_bloc`, `freezed`, `auto_route`, `get_it`, `Result<T>`, and Drift offline-first contracts).
+
+> **Design choice:** No `rules/AGENTS.md` is included so this plugin stays lightweight and only loads into context when working on Flutter architecture or feature scaffolding.
+
+## Included Skills
+
+- `flutter-architecture`: Enforces layer boundaries, `Result<T>`/`Failure` error handling, `@freezed` BLoC/model conventions, zero-hardcoded UI tokens, class-based widgets, and offline-first sync columns.
+- `new-feature`: Scaffolds a standardized `lib/features/<feature_name>/` module (`domain`, `data`, `presentation`, and barrel files) using the project's package name from `pubspec.yaml`.
+
+## Installation
+
+Clone or copy this directory into your Antigravity plugins folder:
+
+```bash
+git clone <your-repo-url> ~/.gemini/config/plugins/flutter-clean-architecture
+```
+
+Then enable **Flutter Clean Architecture** in Antigravity's **Customizations / Plugins** page.

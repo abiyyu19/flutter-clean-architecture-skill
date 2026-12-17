@@ -1,0 +1,99 @@
+---
+name: flutter-architecture
+description: Enforces Flutter Clean Architecture standards (layer boundaries, BLoC + Freezed + Result<T>, zero-hardcoded UI tokens, class-based widgets, and offline-first sync contracts) across any Flutter project. Use when designing, implementing, or reviewing Flutter features, core modules, BLoCs, models, repositories, or UI widgets.
+---
+
+# Flutter Clean Architecture Guidelines
+
+Apply these standards to all new and modified Flutter/Dart code. Before importing project packages, read `pubspec.yaml` to resolve the active `<package_name>` and check whether the project uses FVM (`.fvmrc` / `.fvm/`) — if FVM is configured, prefix commands with `fvm flutter` / `fvm dart`.
+
+## 1. Language & Documentation
+
+- **Code vs UI Language**:
+  - Identifiers (variables, functions, classes, files, folders, routes, models) must be in **English**.
+  - User-facing UI strings must go through localization (`.arb` / `context.l10n`), never hardcoded in widgets.
+- **Concise Code Comments**:
+  - **Classes, DTOs, Models & Enums**: add a short class/enum description and brief field docstrings (`/// ...`) explaining units or purpose.
+  - **Repository Contracts, Methods & Functions**: add concise docstrings explaining intent, key flow, or return value.
+
+## 2. Folder Structure & Layer Boundaries
+
+```text
+lib/
+├── main_*.dart / bootstrap.dart
+├── l10n/
+├── core/
+│   ├── core.dart
+│   ├── result/          # Result<T> (Ok / Error sealed class)
+│   ├── error/           # Failure & Exception mapping
+│   ├── enums/           # Global enums (e.g., ViewStatus)
+│   ├── typedefs/
+│   ├── extension/
+│   ├── database/        # Local DB (Drift) setup & tables
+│   └── network/         # Dio client & API helpers
+├── app/
+│   ├── app.dart
+│   ├── view/            # App root widget (MaterialApp.router)
+│   ├── di/              # get_it dependency injection
+│   ├── router/          # auto_route (AppRouter & route_names)
+│   ├── style/           # ColorPalette, AppSpacing, AppCornerRadius, AppTextTheme, AppTheme
+│   └── widgets/         # Shared reusable widgets
+└── features/
+    └── <feature_name>/
+        ├── <feature_name>.dart
+        ├── domain/      # models/, enum/, repository/ (abstract contracts)
+        ├── data/        # dto/, datasource/{local,remote}/, mapper/, repo_impl/
+        └── presentation/# bloc/, page/, widgets/
+```
+
+### Mandatory Layer Access Rules
+- **Repository-Only Access**: `Bloc` / `Cubit` must **never** call `LocalDataSource` or `RemoteDataSource` directly.
+- **Data Flow**: `Bloc/Cubit -> Repository (Domain) -> RepositoryImpl (Data) -> Local/Remote DataSource`.
+- **Barrel Files**: Maintain barrel exports (`*.dart`) per layer and feature for clean imports.
+
+## 3. BLoC, State & Model Conventions (`freezed`)
+
+- **Models & DTOs**:
+  - Use `@freezed` and `@JsonSerializable()`.
+  - Properties are **non-nullable by default** (`required`). Only use nullable (`?`) when proven nullable in DB schema or API payload.
+  - `List` properties must be non-nullable with `@Default([])`.
+- **BLoC State**:
+  - Use `@freezed` with `factory <Name>State.initial(...)`.
+  - If a page accepts navigation arguments, provide `factory <Name>State.fromArgs(...)` or a centralized mapper.
+  - Use a global `ViewStatus` enum (`initial`, `loading`, `success`, `empty`, `failure`) instead of stacked boolean flags.
+- **Formatting `emit`**:
+  - Add trailing commas to every argument in `emit(...)` and `state.copyWith(...)` to preserve vertical formatting.
+
+## 4. UI & Clean Dart Rules
+
+- **Zero Hardcoded Styles**:
+  - Never hardcode colors (`Color(0xFF...)`, `Colors.xyz`). Use `ColorPalette` tokens.
+  - Use `AppSpacing`, `AppCornerRadius`, and `context.appTextTheme` (or project text/font tokens) instead of magic numbers.
+- **Spacing & Padding**:
+  - Use `Column(spacing: ...)` and `Row(spacing: ...)` instead of manual `SizedBox` spacers.
+  - Use `ListView.separated` for dynamic lists.
+  - Avoid `EdgeInsets.fromLTRB(...)`; prefer `const EdgeInsets.all(...).copyWith(...)` or `const EdgeInsets.symmetric(...).copyWith(...)`.
+  - Use `SizedBox.square(dimension: ...)` for square dimensions.
+  - Do not use `ScreenUtil` extensions (`.w`, `.h`, `.sp`).
+- **Prefer `DecoratedBox`**:
+  - Prefer `DecoratedBox` + `Padding` + `SizedBox` over `Container` when only decoration, padding, or fixed sizing is needed.
+- **Class-Based Widgets (No `Widget _buildX()`)**:
+  - Extract reusable widgets and section decompositions into private `StatelessWidget` / `StatefulWidget` classes (`_SectionName`) with `const` constructors and `final` fields.
+- **Single-`if` Guard Clauses**:
+  - Validate failure/exit conditions sequentially using flat guard clauses (`if (...) return;` / `continue;` / `throw`), avoiding nested `else` blocks or stacked `&&`/`||` conditions.
+
+## 5. Offline-First & Sync Contract
+
+Every persistent local entity designed for sync must include:
+- `id`: `String` (client-generated UUID v4)
+- `createdAt`: `DateTime` (UTC)
+- `updatedAt`: `DateTime` (UTC)
+- `deletedAt`: `DateTime?` (soft delete)
+- `syncStatus`: `SyncStatus` (`pending`, `synced`, `conflict`)
+
+## 6. Verification Checklist
+
+After completing a phase or feature:
+1. Run `dart run build_runner build --delete-conflicting-outputs` (with `fvm` if used) when touching generated files.
+2. Run `flutter analyze` (with `fvm` if used) and ensure zero issues.
+3. Run relevant tests with `flutter test`.
