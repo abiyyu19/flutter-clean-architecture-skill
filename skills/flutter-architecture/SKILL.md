@@ -26,7 +26,7 @@ lib/
 │   ├── core.dart
 │   ├── result/          # Result<T> (Ok / Error sealed class)
 │   ├── error/           # Failure & Exception mapping
-│   ├── enums/           # Global enums (e.g., ViewStatus)
+│   ├── enums/           # Global enums (e.g., ViewStatus, SyncStatus)
 │   ├── typedefs/
 │   ├── extension/
 │   ├── database/        # Local DB (Drift) setup & tables
@@ -38,17 +38,32 @@ lib/
 │   ├── router/          # auto_route (AppRouter & route_names)
 │   ├── style/           # ColorPalette, AppSpacing, AppCornerRadius, AppTextTheme, AppTheme
 │   └── widgets/         # Shared reusable widgets
+├── domain/
+│   ├── domain.dart
+│   ├── enum/            # Shared domain enums
+│   ├── models/          # Shared @freezed domain models
+│   └── repository/      # Abstract repository contracts (shared across features)
+├── data/
+│   ├── data.dart
+│   ├── dto/             # Remote DTOs
+│   ├── datasource/
+│   │   ├── datasource.dart
+│   │   ├── local/
+│   │   └── remote/
+│   ├── mapper/          # Row/DTO <-> Domain model mappers
+│   └── repo_impl/       # Repository implementations
 └── features/
     └── <feature_name>/
         ├── <feature_name>.dart
-        ├── domain/      # models/, enum/, repository/ (abstract contracts)
-        ├── data/        # dto/, datasource/{local,remote}/, mapper/, repo_impl/
-        └── presentation/# bloc/, page/, widgets/
+        ├── bloc/        # BLoC / Cubit, Event, State
+        ├── page/        # Screen widgets (@RoutePage)
+        └── widgets/     # Feature-specific widgets
 ```
 
 ### Mandatory Layer Access Rules
 - **Repository-Only Access**: `Bloc` / `Cubit` must **never** call `LocalDataSource` or `RemoteDataSource` directly.
-- **Data Flow**: `Bloc/Cubit -> Repository (Domain) -> RepositoryImpl (Data) -> Local/Remote DataSource`.
+- **Data Flow**: `Bloc/Cubit -> Repository (lib/domain) -> RepositoryImpl (lib/data) -> Local/Remote DataSource (lib/data)`.
+- **Presentation-Only Features**: `lib/features/` contains presentation only and must **not** import internal files of other features; shared entities and repositories always come from `lib/domain/`.
 - **Barrel Files**: Maintain barrel exports (`*.dart`) per layer and feature for clean imports.
 
 ## 3. BLoC, State & Model Conventions (`freezed`)
