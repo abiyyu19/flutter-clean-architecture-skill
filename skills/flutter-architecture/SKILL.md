@@ -76,6 +76,12 @@ lib/
   - Use `@freezed` with `factory <Name>State.initial(...)`.
   - If a page accepts navigation arguments, provide `factory <Name>State.fromArgs(...)` or a centralized mapper.
   - Use a global `ViewStatus` enum (`initial`, `loading`, `success`, `empty`, `failure`) instead of stacked boolean flags.
+- **BLoC Implementation Style**:
+  - Use the `part`-based library layout (`part '<name>_bloc.freezed.dart';`, `part '<name>_event.dart';`, `part '<name>_state.dart';`) with `part of '<name>_bloc.dart';` in event/state files; `bloc/bloc.dart` exports only `'<name>_bloc.dart'`.
+  - Register each event explicitly in the constructor (`on<_Started>(_onStarted);`, etc.) — **avoid** a single `on<Event>(_onEvent)` with deeply nested `event.when(...)`.
+  - Write one flat private handler (`_on<EventName>`) per event in the same order as registration; use synchronous `void` (no `async`) for synchronous handlers and read payload fields via `event.<field>`.
+  - Avoid unnecessary `_internal` redirecting constructors; initialize dependencies directly in the primary constructor (e.g., `new({required this._repository}) : super(...)` on Dart 3.13+).
+  - Separate `status` (page/stream loading) from `actionStatus` (form/sheet submissions) using `ViewStatus`; consolidate repeated `Result<T>` mutations into a generic `_runMutation<T>` helper and extract non-trivial stream mapping into a private helper (e.g., `_mapItemsToState`).
 - **Formatting `emit`**:
   - Add trailing commas to every argument in `emit(...)` and `state.copyWith(...)` to preserve vertical formatting.
 

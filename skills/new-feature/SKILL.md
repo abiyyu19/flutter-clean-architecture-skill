@@ -55,6 +55,11 @@ lib/data/
 
 ## 2. Barrel File Templates
 
+- `lib/features/<feature_name>/bloc/bloc.dart`:
+  ```dart
+  export '<feature_name>_bloc.dart';
+  ```
+  (Event and state files use `part of '<feature_name>_bloc.dart';`, so `bloc.dart` exports only the main bloc file.)
 - `lib/features/<feature_name>/<feature_name>.dart`:
   ```dart
   export 'bloc/bloc.dart';
@@ -84,9 +89,10 @@ lib/data/
    - Properties are non-nullable by default (`required`).
    - `List` properties must be non-nullable with `@Default([])`.
    - Persistent offline-first entities must include `id` (UUID v4), `createdAt`, `updatedAt`, `deletedAt`, and `syncStatus`.
-3. **BLoC State (`lib/features/<feature_name>/bloc/`, `@freezed`)**:
-   - Must define `factory <Name>State.initial(...)`.
-   - Use `ViewStatus` from `package:<package_name>/core/core.dart`.
+3. **BLoC, Event & State (`lib/features/<feature_name>/bloc/`, `@freezed`)**:
+   - Use the `part`-based layout (`part '<name>_bloc.freezed.dart';`, `part '<name>_event.dart';`, `part '<name>_state.dart';`) and export only `'<name>_bloc.dart'` from `bloc.dart`.
+   - Register each event explicitly in the constructor (`on<_Event>(_onHandler);`) — avoid nested `event.when(...)` dispatchers; write one flat `_on<EventName>` handler per event (synchronous `void` when not async) and initialize dependencies directly without `_internal`.
+   - Must define `factory <Name>State.initial(...)` and use `ViewStatus` from `package:<package_name>/core/core.dart`. When the feature handles write mutations (forms/sheets), separate `actionStatus` from `status` and share a generic `_runMutation<T>` helper for `Result<T>`.
    - Use trailing commas on all arguments in `emit(...)` and `state.copyWith(...)`.
 4. **UI (`lib/features/<feature_name>/page/` & `widgets/`)**:
    - Use design system tokens (`ColorPalette`, `AppSpacing`, `AppCornerRadius`, text theme) — zero hardcoded colors or magic numbers.
