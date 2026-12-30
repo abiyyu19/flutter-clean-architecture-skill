@@ -26,6 +26,19 @@ lib/features/<feature_name>/
     └── widgets.dart
 ```
 
+### Multi-Screen Feature Submodules (When 2+ Full Screens)
+
+When a feature grows into 2+ full screens (e.g., list & detail), split it into screen submodules with **no `shared/bloc/`**:
+
+```text
+lib/features/<feature_name>/
+├── <feature_name>.dart
+├── list/                # bloc/, page/, widgets/ (exclusive BLoC)
+├── detail/              # bloc/, page/, widgets/ (exclusive BLoC)
+└── shared/
+    └── widgets/         # pure callback-driven UI & pickers (0 BLoC)
+```
+
 ### Shared Domain & Data Additions (Optional)
 
 Only when the feature introduces a **new entity or repository** not already present in `lib/domain/`, add it to the shared layers and update their barrel exports:
@@ -100,6 +113,7 @@ lib/data/
    - Never write `Widget _buildX()` helper methods; extract into private `StatelessWidget`/`StatefulWidget` classes.
    - Route UI text through localization (`context.l10n`).
    - Never import internal files from other features; share entities/repositories via `lib/domain/`.
+   - Keep global widgets and shared bottom sheets/pickers **BLoC-agnostic** (callback + lightweight status stream) so each screen uses only its own exclusive BLoC.
 5. **Documentation**:
    - Add concise docstrings to classes, DTOs, models, fields, and repository methods.
 

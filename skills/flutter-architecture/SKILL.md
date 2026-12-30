@@ -64,6 +64,7 @@ lib/
 - **Repository-Only Access**: `Bloc` / `Cubit` must **never** call `LocalDataSource` or `RemoteDataSource` directly.
 - **Data Flow**: `Bloc/Cubit -> Repository (lib/domain) -> RepositoryImpl (lib/data) -> Local/Remote DataSource (lib/data)`.
 - **Presentation-Only Features**: `lib/features/` contains presentation only and must **not** import internal files of other features; shared entities and repositories always come from `lib/domain/`.
+- **Multi-Screen Feature Submodules & Screen-Exclusive BLoC**: When a feature has 2+ full screens (e.g., list and detail), split it into screen submodules (`list/`, `detail/`) plus `shared/widgets/` for pure reusable UI. **Never** create `shared/bloc/` and **never** mount one screen's exclusive BLoC inside another screen via `MultiBlocProvider` — each screen owns 1 exclusive BLoC (with its own reads and mutations).
 - **Barrel Files**: Maintain barrel exports (`*.dart`) per layer and feature for clean imports.
 
 ## 3. BLoC, State & Model Conventions (`freezed`)
@@ -100,6 +101,9 @@ lib/
   - Prefer `DecoratedBox` + `Padding` + `SizedBox` over `Container` when only decoration, padding, or fixed sizing is needed.
 - **Class-Based Widgets (No `Widget _buildX()`)**:
   - Extract reusable widgets and section decompositions into private `StatelessWidget` / `StatefulWidget` classes (`_SectionName`) with `const` constructors and `final` fields.
+- **Callback-Driven (BLoC-Agnostic) Reusable Widgets & Bottom Sheets**:
+  - Global widgets (`lib/app/widgets/`) and cross-screen sheets/pickers (`shared/widgets/`) must **never** import `flutter_bloc` or depend on a feature BLoC directly.
+  - Pass plain data, callback functions (`onSubmit`, `onUndo`, `onCreate`), and optional lightweight status streams (e.g., record `typedef` snapshots) so callers bind them to their own exclusive BLoC without coupling screens together.
 - **Single-`if` Guard Clauses**:
   - Validate failure/exit conditions sequentially using flat guard clauses (`if (...) return;` / `continue;` / `throw`), avoiding nested `else` blocks or stacked `&&`/`||` conditions.
 
